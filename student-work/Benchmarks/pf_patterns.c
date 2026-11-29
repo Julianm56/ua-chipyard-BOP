@@ -1,0 +1,126 @@
+// pf_patterns.c - synthetic access-pattern microbenchmarks for prefetcher evaluation
+// Strides are in CACHE LINES (64B), since offset prefetchers work on line addresses.
+//
+// Target: Chipyard Rocket (RocketConfig-style, ~16KB L1D, ~512KB L2) on Verilator.
+// Build (Chipyard bare-metal tests flow, htif specs):
+//   riscv64-unknown-elf-gcc -O2 -static -specs=htif_nano.specs \
+//       -DITERS=200000UL pf_patterns.c -o pf_patterns.riscv
+// Options:
+//   -DONLY=n         run just one pattern (0 fixed, 1 alt, 2 mixed, 3 interleaved, 4 random)
+//                    so you can launch 5 Verilator sims in parallel
+//   -DDEP=1          dependent loads (next address depends on loaded data)
+//   -DNLINES_LOG2=k  array = 2^k lines (default 17 = 8MB)
+//
+// Footprint must exceed the L2. Stride-4 touches 1/4 of the array (2MB by default),
+// which is > a 512KB L2. Raise NLINES_LOG2 if your L2 is bigger.
+
+#include <stdint.h>
+#include <stdio.h>
+
+#define LINE 64
+#ifndef NLINES_LOG2
+#define NLINES_LOG2 17
+#endif
+#define NLINES (1UL << NLINES_LOG2)
+#define MASK   (NLINES - 1)
+#ifndef ITERS
+#define ITERS 200000UL
+#endif
+#ifndef DEP
+#define DEP 0
+#endif
+
+// Pattern parameters (in lines)
+#define FIXED_STRIDE 4
+#define ALT_A 4
+#define ALT_B 5
+#define INTER_A 4
+#define INTER_B 7
+
+typedef struct { uint64_t w[LINE / 8]; } line_t;
+static line_t buf[NLINES] __attribute__((aligned(4096)));
+
+static inline uint64_t rdcycle(void)  { uint64_t c; asm volatile("rdcycle %0"  : "=r"(c)); return c; }
+static inline uint64_t rdinstret(void){ uint64_t c; asm volatile("rdinstret %0": "=r"(c)); return c; }
+
+// Real hardware data dependence that always yields 0 (AND with x0).
+static inline uint64_t dep(uint64_t x) {
+#if DEP
+    uint64_t z; asm volatile("and %0, %1, zero" : "=r"(z) : "r"(x)); return z;
+#else
+    (void)x; return 0;
+#endif
+}
+
+#define LOAD(idx) (*(volatile uint64_t *)&buf[(idx)].w[0])
+
+#define XORSHIFT(s) do { s ^= s << 13; s ^= s >> 7; s ^= s << 17; } while (0)
+
+#define KERNEL(NAME, STEP_EXPR)                                   \
+static uint64_t NAME(uint64_t n) {                                \
+    uint64_t p = 0, sum = 0, s = 0x9E3779B97F4A7C15ULL;           \
+    for (uint64_t i = 0; i < n; i++) {                            \
+        uint64_t x = LOAD(p);                                     \
+        sum += x;                                                 \
+        XORSHIFT(s);                                              \
+        p = (p + (STEP_EXPR) + dep(x)) & MASK;                    \
+    }                                                             \
+    return sum;                                                   \
+}
+
+// 1. Fixed stride: +4 all the way
+KERNEL(k_fixed, FIXED_STRIDE)
+// 2. Alternating: +4, +5, +4, +5 ... (average 4.5; ideal offset = 9)
+KERNEL(k_alt, ALT_A + (i & 1) * (ALT_B - ALT_A))
+// 3a. Mixed: each step drawn randomly from {1,2,4,8}
+KERNEL(k_mixed, 1UL << ((s >> 33) & 3))
+// 4. Random: uniformly random line in the whole array
+KERNEL(k_random, (s & MASK) - p)
+
+// 3b. Mixed: two interleaved streams with different strides (+4 and +7)
+static uint64_t k_interleaved(uint64_t n) {
+    uint64_t p = 0, q = NLINES / 2, sum = 0;
+    for (uint64_t i = 0; i < n; i += 2) {
+        uint64_t x = LOAD(p);
+        uint64_t y = LOAD(q);
+        sum += x + y;
+        p = (p + INTER_A + dep(x)) & MASK;
+        q = (q + INTER_B + dep(y)) & MASK;
+    }
+    return sum;
+}
+
+typedef uint64_t (*kern_t)(uint64_t);
+
+static void bench(const char *name, kern_t k) {
+    volatile uint64_t sink;
+    sink = k(ITERS / 10);                 // warm-up (TLB, caches, predictor)
+    uint64_t c0 = rdcycle(), i0 = rdinstret();
+    sink = k(ITERS);
+    uint64_t c1 = rdcycle(), i1 = rdinstret();
+    (void)sink;
+    printf("%-12s cycles=%lu instret=%lu cyc/access=%lu.%02lu\n", name,
+           (unsigned long)(c1 - c0), (unsigned long)(i1 - i0),
+           (unsigned long)((c1 - c0) / ITERS),
+           (unsigned long)(((c1 - c0) * 100 / ITERS) % 100));
+}
+
+int main(void) {
+    // buf is in .bss (zero-initialised DRAM), so no memset: it would cost
+    // millions of simulated cycles under Verilator.
+    printf("footprint=%luMB iters=%lu dep=%d\n",
+           (unsigned long)(NLINES * LINE >> 20), (unsigned long)ITERS, DEP);
+#ifdef ONLY
+    static const struct { const char *n; kern_t k; } t[] = {
+        {"fixed+4", k_fixed}, {"alt+4/+5", k_alt}, {"mixed-rand", k_mixed},
+        {"interleaved", k_interleaved}, {"random", k_random}};
+    bench(t[ONLY].n, t[ONLY].k);
+#else
+    bench("fixed+4",     k_fixed);
+    bench("alt+4/+5",    k_alt);
+    bench("mixed-rand",  k_mixed);
+    bench("interleaved", k_interleaved);
+    bench("random",      k_random);
+#endif
+    return 0;
+}

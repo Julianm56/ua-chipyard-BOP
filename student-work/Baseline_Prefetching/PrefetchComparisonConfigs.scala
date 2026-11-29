@@ -4,6 +4,7 @@ import org.chipsalliance.cde.config.Config
 
 // Shared processor settings and TileLink prefetcher attachment.
 class PrefetchComparisonBaseConfig extends Config(
+  new chipyard.config.WithNPerfCounters(8) ++
   new chipyard.config.WithTilePrefetchers ++
   new freechips.rocketchip.rocket.WithL1DCacheNonblocking(2) ++
   new freechips.rocketchip.rocket.WithNHugeCores(1) ++
