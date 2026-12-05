@@ -1,0 +1,14 @@
+diff --git a/src/main/scala/AMPM.scala b/src/main/scala/AMPM.scala
+index eeffdcf..8198b6a 100644
+--- a/src/main/scala/AMPM.scala
++++ b/src/main/scala/AMPM.scala
+@@ -89,7 +89,8 @@ class AMPMPrefetcher(params: SingleAMPMPrefetcherParams)(implicit p: Parameters)
+     val and_back_neg_uint = Wire(UInt(max_k.W))
+     val delta_uint = Wire(UInt(max_k.W))
+ 
+-    forward_map := Reverse(prefetch_input << (params.N.U - snoop_offset - 1.U))
++    val shiftedHistory = prefetch_input << (params.N.U - snoop_offset - 1.U)
++    forward_map := Reverse(shiftedHistory(params.N - 1, 0))
+     backward_map := prefetch_input >> snoop_offset //should be unsigned
+ 
+     for (k <- 0 until max_k) {

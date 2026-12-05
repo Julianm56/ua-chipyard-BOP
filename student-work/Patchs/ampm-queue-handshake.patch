@@ -1,0 +1,48 @@
+diff --git a/src/main/scala/AMPM.scala b/src/main/scala/AMPM.scala
+index 8198b6a..5653147 100644
+--- a/src/main/scala/AMPM.scala
++++ b/src/main/scala/AMPM.scala
+@@ -108,13 +108,9 @@ class AMPMPrefetcher(params: SingleAMPMPrefetcherParams)(implicit p: Parameters)
+ 
+     //Buffer prefetches using queue
+     val pref_out = Reg(Output(Flipped(Decoupled(new prefetch_req))))
+-    val queue_out = Reg(Input(Flipped(Decoupled(new prefetch_req))))
+-    val prefetch_active = RegInit(false.B)
+-    val reset_deq = RegInit(true.B) 
+     val prefetch_queue = Module(new Queue(new prefetch_req, entries=8, flow=true))
+ 
+     prefetch_queue.io.enq <> pref_out
+-    prefetch_queue.io.deq <> queue_out
+ 
+     //Add generated prefetch to queue
+     when (delta_uint =/= 0.U && io.snoop.valid && !already_accessed) {
+@@ -127,27 +123,14 @@ class AMPMPrefetcher(params: SingleAMPMPrefetcherParams)(implicit p: Parameters)
+       }
+       pref_out.bits.write := io.snoop.bits.write
+       pref_out.valid := true.B
+-      prefetch_active := true.B
+     } .otherwise {
+       pref_out.valid := false.B
+     }
+ 
+     io.request.bits.address := prefetch_queue.io.deq.bits.addr
+-    io.request.valid := prefetch_active
+     io.request.bits.write := prefetch_queue.io.deq.bits.write
+-
+-    //Dequeue
+-    when (io.request.fire) {
+-      prefetch_queue.io.deq.ready := true.B
+-      reset_deq := true.B
+-      prefetch_active := false.B
+-    }
+-
+-    when (reset_deq) {
+-      //reset dequeue ready
+-      prefetch_queue.io.deq.ready := false.B
+-      reset_deq := false.B
+-    }
++    io.request.valid := prefetch_queue.io.deq.valid
++    prefetch_queue.io.deq.ready := io.request.ready
+ }
+ 
+ 
