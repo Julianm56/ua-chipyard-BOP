@@ -1,0 +1,93 @@
+diff --git a/design/craft/inclusivecache/src/Control.scala b/design/craft/inclusivecache/src/Control.scala
+index 3bcb45c..e03107a 100644
+--- a/design/craft/inclusivecache/src/Control.scala
++++ b/design/craft/inclusivecache/src/Control.scala
+@@ -37,6 +37,7 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+   lazy val module = new Impl
+   class Impl extends LazyModuleImp(this) {
+     val io = IO(new Bundle {
++      val demandMissCount = Input(UInt(32.W))
+       val flush_match = Input(Bool())
+       val flush_req = Decoupled(UInt(64.W))
+       val invalidate_req = Output(Bool()) // Don't release block to main memory, just clear from directory
+@@ -113,6 +114,8 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+ 
+     val regmap = ctrlnode.regmap(
+       0x000 -> RegFieldGroup("Config", Some("Information about the Cache Configuration"), Seq(banksR, waysR, lgSetsR, lgBlockBytesR)),
++      0x008 -> Seq(RegField.r(32, io.demandMissCount,
++        RegFieldDesc("DCacheDemandMisses", "L1 D-cache demand block acquisitions missing in L2"))),
+       0x200 -> (if (control.beatBytes >= 8) Seq(flush64) else Nil),
+       0x240 -> Seq(flush32),
+       0x280 -> (if (control.beatBytes >= 8) Seq(invalidate64) else Nil),
+diff --git a/design/craft/inclusivecache/src/InclusiveCache.scala b/design/craft/inclusivecache/src/InclusiveCache.scala
+index d51214e..a7d33e9 100644
+--- a/design/craft/inclusivecache/src/InclusiveCache.scala
++++ b/design/craft/inclusivecache/src/InclusiveCache.scala
+@@ -157,7 +157,10 @@ class InclusiveCache(
+       scheduler
+     }
+ 
++    // Each control window exposes the same cache-wide total, modulo 2^32.
++    val totalDemandMisses = mods.map(_.io.demandMissCount).foldLeft(0.U(32.W))(_ + _)
+     ctrls.foreach { ctrl =>
++      ctrl.module.io.demandMissCount := totalDemandMisses
+       ctrl.module.io.flush_req.ready := false.B
+       ctrl.module.io.flush_resp := false.B
+       ctrl.module.io.flush_match := false.B
+diff --git a/design/craft/inclusivecache/src/MSHR.scala b/design/craft/inclusivecache/src/MSHR.scala
+index eb70f5a..22de711 100644
+--- a/design/craft/inclusivecache/src/MSHR.scala
++++ b/design/craft/inclusivecache/src/MSHR.scala
+@@ -84,6 +84,7 @@ case object S_TRUNK_CD extends CacheState
+ class MSHR(params: InclusiveCacheParameters) extends Module
+ {
+   val io = IO(new Bundle {
++    val demandMiss = Output(Bool())
+     val allocate  = Flipped(Valid(new AllocateRequest(params))) // refills MSHR for next cycle
+     val directory = Flipped(Valid(new DirectoryResult(params))) // triggers schedule setup
+     val status    = Valid(new MSHRStatus(params))
+@@ -536,6 +537,13 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+     request := io.allocate.bits
+   }
+ 
++  // One pulse per D-cache demand block acquisition that finds the line absent.
++  // A repeated allocation can reuse metadata from the preceding transaction.
++  val dcacheClients = params.inner.client.clients.filter(c =>
++    c.name.contains("DCache") && !c.name.contains("MMIO"))
++  val fromDcache = dcacheClients.map(_.sourceId.contains(new_request.source)).foldLeft(false.B)(_ || _)
++  io.demandMiss := false.B
++
+   // Create execution plan
+   when (io.directory.valid || (io.allocate.valid && io.allocate.bits.repeat)) {
+     meta_valid := true.B
+@@ -604,6 +612,7 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+     // For A channel requests
+     .otherwise { // new_request.prio(0) && !new_request.control
+       s_execute := false.B
++      io.demandMiss := fromDcache && new_request.opcode === AcquireBlock && !new_meta.hit
+       // Do we need an eviction?
+       when (!new_meta.hit && new_meta.state =/= INVALID) {
+         s_release := false.B
+diff --git a/design/craft/inclusivecache/src/Scheduler.scala b/design/craft/inclusivecache/src/Scheduler.scala
+index 06de3b5..ee70e5b 100644
+--- a/design/craft/inclusivecache/src/Scheduler.scala
++++ b/design/craft/inclusivecache/src/Scheduler.scala
+@@ -27,6 +27,7 @@ import chisel3.experimental.dataview._
+ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Module
+ {
+   val io = IO(new Bundle {
++    val demandMissCount = Output(UInt(32.W))
+     val in = Flipped(TLBundle(params.inner.bundle))
+     val out = TLBundle(params.outer.bundle)
+     // Way permissions
+@@ -69,6 +70,10 @@ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Modu
+   val bankedStore = Module(new BankedStore(params))
+   val requests = Module(new ListBuffer(ListBufferParameters(new QueuedRequest(params), 3*params.mshrs, params.secondary, false)))
+   val mshrs = Seq.fill(params.mshrs) { Module(new MSHR(params)) }
++  val demandMissCount = RegInit(0.U(32.W))
++  demandMissCount := demandMissCount + PopCount(VecInit(mshrs.map(_.io.demandMiss)))
++  io.demandMissCount := demandMissCount
++
+   val abc_mshrs = mshrs.init.init
+   val bc_mshr = mshrs.init.last
+   val c_mshr = mshrs.last
