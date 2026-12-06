@@ -1,0 +1,66 @@
+diff --git a/design/craft/inclusivecache/src/Control.scala b/design/craft/inclusivecache/src/Control.scala
+index e03107a..d04395c 100644
+--- a/design/craft/inclusivecache/src/Control.scala
++++ b/design/craft/inclusivecache/src/Control.scala
+@@ -38,6 +38,7 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+   class Impl extends LazyModuleImp(this) {
+     val io = IO(new Bundle {
+       val demandMissCount = Input(UInt(32.W))
++      val prefetchIssuedCount = Input(UInt(32.W))
+       val flush_match = Input(Bool())
+       val flush_req = Decoupled(UInt(64.W))
+       val invalidate_req = Output(Bool()) // Don't release block to main memory, just clear from directory
+@@ -116,6 +117,8 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+       0x000 -> RegFieldGroup("Config", Some("Information about the Cache Configuration"), Seq(banksR, waysR, lgSetsR, lgBlockBytesR)),
+       0x008 -> Seq(RegField.r(32, io.demandMissCount,
+         RegFieldDesc("DCacheDemandMisses", "L1 D-cache demand block acquisitions missing in L2"))),
++      0x00c -> Seq(RegField.r(32, io.prefetchIssuedCount,
++        RegFieldDesc("DCachePrefetchIssued", "D-cache prefetch hints accepted at the L2 input"))),
+       0x200 -> (if (control.beatBytes >= 8) Seq(flush64) else Nil),
+       0x240 -> Seq(flush32),
+       0x280 -> (if (control.beatBytes >= 8) Seq(invalidate64) else Nil),
+diff --git a/design/craft/inclusivecache/src/InclusiveCache.scala b/design/craft/inclusivecache/src/InclusiveCache.scala
+index a7d33e9..d80574a 100644
+--- a/design/craft/inclusivecache/src/InclusiveCache.scala
++++ b/design/craft/inclusivecache/src/InclusiveCache.scala
+@@ -159,8 +159,10 @@ class InclusiveCache(
+ 
+     // Each control window exposes the same cache-wide total, modulo 2^32.
+     val totalDemandMisses = mods.map(_.io.demandMissCount).foldLeft(0.U(32.W))(_ + _)
++    val totalPrefetchIssued = mods.map(_.io.prefetchIssuedCount).foldLeft(0.U(32.W))(_ + _)
+     ctrls.foreach { ctrl =>
+       ctrl.module.io.demandMissCount := totalDemandMisses
++      ctrl.module.io.prefetchIssuedCount := totalPrefetchIssued
+       ctrl.module.io.flush_req.ready := false.B
+       ctrl.module.io.flush_resp := false.B
+       ctrl.module.io.flush_match := false.B
+diff --git a/design/craft/inclusivecache/src/Scheduler.scala b/design/craft/inclusivecache/src/Scheduler.scala
+index ee70e5b..4279480 100644
+--- a/design/craft/inclusivecache/src/Scheduler.scala
++++ b/design/craft/inclusivecache/src/Scheduler.scala
+@@ -28,6 +28,7 @@ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Modu
+ {
+   val io = IO(new Bundle {
+     val demandMissCount = Output(UInt(32.W))
++    val prefetchIssuedCount = Output(UInt(32.W))
+     val in = Flipped(TLBundle(params.inner.bundle))
+     val out = TLBundle(params.outer.bundle)
+     // Way permissions
+@@ -74,6 +75,17 @@ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Modu
+   demandMissCount := demandMissCount + PopCount(VecInit(mshrs.map(_.io.demandMiss)))
+   io.demandMissCount := demandMissCount
+ 
++  val a = io.in.a
++  val dcacheHintClients = params.inner.client.clients.filter(c =>
++    c.name.contains("DCache") && !c.name.contains("MMIO"))
++  val hintFromDcache = dcacheHintClients.map(_.sourceId.contains(a.bits.source)).foldLeft(false.B)(_ || _)
++  val isPrefetch = a.bits.param === TLHints.PREFETCH_READ || a.bits.param === TLHints.PREFETCH_WRITE
++  val prefetchIssuedCount = RegInit(0.U(32.W))
++  when (a.fire && a.bits.opcode === TLMessages.Hint && isPrefetch && hintFromDcache) {
++    prefetchIssuedCount := prefetchIssuedCount + 1.U
++  }
++  io.prefetchIssuedCount := prefetchIssuedCount
++
+   val abc_mshrs = mshrs.init.init
+   val bc_mshr = mshrs.init.last
+   val c_mshr = mshrs.last

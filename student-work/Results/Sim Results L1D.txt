@@ -1,0 +1,102 @@
+
+////////////////////////////////////////////pf_patterns3////////////////////////////////////////////////////////////////
+footprint=8MB iters=65536 dep=0
+
+NoPrefetcher
+fixed+4      cycles=2754074 instret=524303  cyc/access=42.02 l2_demand_misses=65534 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65536
+alt+4/+5     cycles=2717023 instret=655375  cyc/access=41.45 l2_demand_misses=63232 l1d_blocked_cycles=2     l2_prefetch_issued=0     l1d_misses=65537
+mixed-rand   cycles=3182125 instret=1114136 cyc/access=48.55 l2_demand_misses=63393 l1d_blocked_cycles=3     l2_prefetch_issued=0     l1d_misses=65537
+interleaved  cycles=1786732 instret=458768  cyc/access=27.26 l2_demand_misses=61306 l1d_blocked_cycles=16658 l2_prefetch_issued=0     l1d_misses=65465
+random       cycles=2861715 instret=851991  cyc/access=43.66 l2_demand_misses=59512 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65296
+
+Nextline
+fixed+4      cycles=2754088 instret=524303  cyc/access=42.02 l2_demand_misses=65535 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65536
+alt+4/+5     cycles=2717658 instret=655375  cyc/access=41.46 l2_demand_misses=63289 l1d_blocked_cycles=2     l2_prefetch_issued=0     l1d_misses=65537
+mixed-rand   cycles=3182864 instret=1114136 cyc/access=48.56 l2_demand_misses=63449 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65537
+interleaved  cycles=1787045 instret=458768  cyc/access=27.26 l2_demand_misses=61354 l1d_blocked_cycles=16649 l2_prefetch_issued=0     l1d_misses=65452
+random       cycles=2861826 instret=851991  cyc/access=43.66 l2_demand_misses=59532 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65285
+
+Strided
+fixed+4      cycles=2002467 instret=524303  cyc/access=30.55 l2_demand_misses=24    l1d_blocked_cycles=0     l2_prefetch_issued=65516 l1d_misses=65536
+alt+4/+5     cycles=2716584 instret=655375  cyc/access=41.45 l2_demand_misses=63209 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65537
+mixed-rand   cycles=3172193 instret=1114136 cyc/access=48.40 l2_demand_misses=63147 l1d_blocked_cycles=0     l2_prefetch_issued=1178  l1d_misses=65537
+interleaved  cycles=1786472 instret=458768  cyc/access=27.25 l2_demand_misses=61314 l1d_blocked_cycles=16612 l2_prefetch_issued=0     l1d_misses=65460
+random       cycles=2861460 instret=851991  cyc/access=43.66 l2_demand_misses=59506 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65287
+
+AMPM
+fixed+4      cycles=2293819 instret=524303  cyc/access=35.00 l2_demand_misses=32770 l1d_blocked_cycles=0     l2_prefetch_issued=32768 l1d_misses=65536
+alt+4/+5     cycles=2641075 instret=655375  cyc/access=40.29 l2_demand_misses=63983 l1d_blocked_cycles=5     l2_prefetch_issued=14336 l1d_misses=65537
+mixed-rand   cycles=3055695 instret=1114136 cyc/access=46.62 l2_demand_misses=59745 l1d_blocked_cycles=0     l2_prefetch_issued=17068 l1d_misses=65537
+interleaved  cycles=1644264 instret=458768  cyc/access=25.08 l2_demand_misses=41710 l1d_blocked_cycles=9718  l2_prefetch_issued=20484 l1d_misses=65466
+random       cycles=2862499 instret=851991  cyc/access=43.67 l2_demand_misses=59580 l1d_blocked_cycles=0     l2_prefetch_issued=0     l1d_misses=65287
+
+BOP
+fixed+4      cycles=1892382 instret=524303  cyc/access=28.87 l2_demand_misses=4096  l1d_blocked_cycles=0     l2_prefetch_issued=61440 l1d_misses=65536
+alt+4/+5     cycles=2003616 instret=655375  cyc/access=30.57 l2_demand_misses=12704 l1d_blocked_cycles=0     l2_prefetch_issued=57091 l1d_misses=65537
+mixed-rand   cycles=2765831 instret=1114136 cyc/access=42.20 l2_demand_misses=41669 l1d_blocked_cycles=0     l2_prefetch_issued=58792 l1d_misses=65537
+interleaved  cycles=1525717 instret=458768  cyc/access=23.28 l2_demand_misses=33488 l1d_blocked_cycles=14663 l2_prefetch_issued=61160 l1d_misses=65463
+random       cycles=2784952 instret=851991  cyc/access=42.49 l2_demand_misses=60587 l1d_blocked_cycles=0     l2_prefetch_issued=14704 l1d_misses=65278
+
+BOPNoPageLim
+fixed+4      cycles=1835622 instret=524303  cyc/access=28.00 l2_demand_misses=2     l1d_blocked_cycles=0     l2_prefetch_issued=65536 l1d_misses=65536
+alt+4/+5     cycles=2161040 instret=655375  cyc/access=32.97 l2_demand_misses=28419 l1d_blocked_cycles=3     l2_prefetch_issued=65536 l1d_misses=65537
+mixed-rand   cycles=2723879 instret=1114136 cyc/access=41.56 l2_demand_misses=39521 l1d_blocked_cycles=0     l2_prefetch_issued=65537 l1d_misses=65537
+interleaved  cycles=1499895 instret=458768  cyc/access=22.88 l2_demand_misses=31640 l1d_blocked_cycles=6850  l2_prefetch_issued=65472 l1d_misses=65472
+random       cycles=2719349 instret=851991  cyc/access=41.49 l2_demand_misses=60687 l1d_blocked_cycles=0     l2_prefetch_issued=28871 l1d_misses=65271
+
+
+////////////////////////////////////////////////mvt////////////////////////////////////////////////////////////////////
+NoPrefetcher
+mvt_row      cycles=1732428 instret=962812 cyc/access=10.82 accesses=160000 unit=matrix_element l2_demand_misses=18143 l1d_blocked_cycles=4997 l2_prefetch_issued=0 l1d_misses=22181
+mvt_column   cycles=3713341 instret=962819 cyc/access=23.20 accesses=160000 unit=matrix_element l2_demand_misses=16687 l1d_blocked_cycles=11740 l2_prefetch_issued=0 l1d_misses=126881
+PASS mvt N=400
+
+Nextline
+mvt_row      cycles=1732943 instret=962812 cyc/access=10.83 accesses=160000 unit=matrix_element l2_demand_misses=18164 l1d_blocked_cycles=5318 l2_prefetch_issued=0 l1d_misses=22240
+mvt_column   cycles=3718764 instret=962819 cyc/access=23.24 accesses=160000 unit=matrix_element l2_demand_misses=16640 l1d_blocked_cycles=11212 l2_prefetch_issued=0 l1d_misses=127193
+PASS mvt N=400
+
+Strided
+mvt_row      cycles=1537347 instret=962812 cyc/access=9.60 accesses=160000 unit=matrix_element l2_demand_misses=252 l1d_blocked_cycles=2208 l2_prefetch_issued=19932 l1d_misses=22261
+mvt_column   cycles=3540329 instret=962819 cyc/access=22.12 accesses=160000 unit=matrix_element l2_demand_misses=570 l1d_blocked_cycles=9796 l2_prefetch_issued=60989 l1d_misses=127116
+PASS mvt N=400
+
+AMPM
+mvt_row      cycles=1563578 instret=962812 cyc/access=9.77 accesses=160000 unit=matrix_element l2_demand_misses=2398 l1d_blocked_cycles=1963 l2_prefetch_issued=18052 l1d_misses=22254
+mvt_column   cycles=3716666 instret=962819 cyc/access=23.22 accesses=160000 unit=matrix_element l2_demand_misses=16559 l1d_blocked_cycles=11408 l2_prefetch_issued=2725 l1d_misses=127188
+PASS mvt N=400
+
+BOP
+mvt_row      cycles=1548264 instret=962812 cyc/access=9.67 accesses=160000 unit=matrix_element l2_demand_misses=1091 l1d_blocked_cycles=2107 l2_prefetch_issued=20950 l1d_misses=22194
+mvt_column   cycles=3523241 instret=962819 cyc/access=22.02 accesses=160000 unit=matrix_element l2_demand_misses=2188 l1d_blocked_cycles=9269 l2_prefetch_issued=81213 l1d_misses=127150
+PASS mvt N=400
+
+BOPNoPageLim
+mvt_row      cycles=1540164 instret=962812 cyc/access=9.62 accesses=160000 unit=matrix_element l2_demand_misses=270 l1d_blocked_cycles=2254 l2_prefetch_issued=22258 l1d_misses=22259
+mvt_column   cycles=3495246 instret=962819 cyc/access=21.84 accesses=160000 unit=matrix_element l2_demand_misses=697 l1d_blocked_cycles=9677 l2_prefetch_issued=126834 l1d_misses=126842
+PASS mvt N=400
+
+////////////////////////////////////////////////bfs////////////////////////////////////////////////////////////////////
+NoPrefetcher
+bfs_top_down cycles=5830881 instret=2166919 cyc/access=25.53 accesses=228342 unit=neighbor_entry l2_demand_misses=23267 l1d_blocked_cycles=3079 l2_prefetch_issued=0 l1d_misses=145600
+PASS bfs reached=10969 vertices=16381
+
+Nextline
+bfs_top_down cycles=5834902 instret=2166919 cyc/access=25.55 accesses=228342 unit=neighbor_entry l2_demand_misses=23408 l1d_blocked_cycles=3101 l2_prefetch_issued=0 l1d_misses=145702
+PASS bfs reached=10969 vertices=16381
+
+Strided
+bfs_top_down cycles=5831364 instret=2166919 cyc/access=25.53 accesses=228342 unit=neighbor_entry l2_demand_misses=23241 l1d_blocked_cycles=3675 l2_prefetch_issued=621 l1d_misses=145664
+PASS bfs reached=10969 vertices=16381
+
+AMPM
+bfs_top_down cycles=5743601 instret=2166919 cyc/access=25.15 accesses=228342 unit=neighbor_entry l2_demand_misses=14771 l1d_blocked_cycles=5250 l2_prefetch_issued=35212 l1d_misses=145467
+PASS bfs reached=10969 vertices=16381
+
+BOP
+bfs_top_down cycles=5669436 instret=2166919 cyc/access=24.82 accesses=228342 unit=neighbor_entry l2_demand_misses=9264 l1d_blocked_cycles=9423 l2_prefetch_issued=137404 l1d_misses=146059
+PASS bfs reached=10969 vertices=16381
+
+BOPNoPageLim
+bfs_top_down cycles=5680715 instret=2166919 cyc/access=24.87 accesses=228342 unit=neighbor_entry l2_demand_misses=9926 l1d_blocked_cycles=9445 l2_prefetch_issued=142325 l1d_misses=146319
+PASS bfs reached=10969 vertices=16381
