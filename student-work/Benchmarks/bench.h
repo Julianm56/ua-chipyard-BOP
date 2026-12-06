@@ -43,10 +43,10 @@ static inline uint64_t instret_read(void) {
 static inline Sample begin_sample(void) {
     Sample s;
 #if MEASURE_L2_DEMAND_MISSES
-    s.misses = bench_l2_counter(0x008);
+    s.misses = bench_l2_counter(L2_DEMAND_MISSES);
 #endif
 #if MEASURE_PREFETCH_METRICS
-    s.prefetch.issued = bench_l2_counter(0x00c);
+    read_l2_prefetch_counters(&s.prefetch);
     s.prefetch.l1d_misses = read_l1d_misses();
     s.prefetch.blocked = read_blocked_cycles();
 #endif
@@ -62,10 +62,10 @@ static inline Sample end_sample(void) {
 #if MEASURE_PREFETCH_METRICS
     s.prefetch.blocked = read_blocked_cycles();
     s.prefetch.l1d_misses = read_l1d_misses();
-    s.prefetch.issued = bench_l2_counter(0x00c);
+    read_l2_prefetch_counters(&s.prefetch);
 #endif
 #if MEASURE_L2_DEMAND_MISSES
-    s.misses = bench_l2_counter(0x008);
+    s.misses = bench_l2_counter(L2_DEMAND_MISSES);
 #endif
     return s;
 }

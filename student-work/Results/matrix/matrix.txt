@@ -1,0 +1,64 @@
+CONFIG                      WORKLOAD     PHASE         STATUS     CYC/ACC   L2_DMISS  PF_ISSUE    PF_HIT   PF_MISS     ACC%     COV%  SPEEDUP
+BOPRocketConfig             fixed+4      [BOP0]        OK           33.54       8874     56662     56661         0    100.0     86.5       NA
+BOPNoPageLimitRocketConfig  fixed+4      [BOP0]        OK           28.45         50     65491     65485         4    100.0     99.9       NA
+AMPMRocketConfig            fixed+4      fixed+4       OK           52.81      36864     28672     28672         0    100.0     43.8    1.241
+NoPrefetchRocketConfig      fixed+4      fixed+4       OK           65.54      65535         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        fixed+4      fixed+4       OK           47.64       4097    258050     61440    196604     23.8     93.7    1.376
+StridedRocketConfig         fixed+4      fixed+4       OK           38.24         22     65516     65511         3    100.0    100.0    1.714
+
+BOPRocketConfig             alt          [BOP0]        OK           33.45       8880     56320     54308        72     96.4     85.9       NA
+BOPNoPageLimitRocketConfig  alt          [BOP0]        OK           28.46        121     65435     63124       123     96.5     99.8       NA
+AMPMRocketConfig            alt          alt+4/+5      OK           63.26      63854     12288        27     12164      0.2      0.0    1.013
+NoPrefetchRocketConfig      alt          alt+4/+5      OK           64.08      63268         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        alt          alt+4/+5      OK           53.27      34783    253919     30711    221122     12.1     46.9    1.203
+StridedRocketConfig         alt          alt+4/+5      OK           64.03      63214         0         0         0       NA      0.0    1.001
+
+BOPRocketConfig             mixed        [Bmixed-rand  OK           57.91      41607     57982     23296     34292     40.2     35.9       NA
+AMPMRocketConfig            mixed        mixed-rand    OK           68.68      60065     15908      4154     10146     26.1      6.5    1.042
+NoPrefetchRocketConfig      mixed        mixed-rand    OK           71.57      63454         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        mixed        mixed-rand    OK           48.82      18089    173901     47405    126443     27.3     72.4    1.466
+StridedRocketConfig         mixed        mixed-rand    OK           71.29      63177      1178       370       735     31.4      0.6    1.004
+BOPNoPageLimitRocketConfig  mixed        mixed-rand    OK           57.63      42340     65538     22847     42428     34.9     35.0    1.242
+
+BOPNoPageLimitRocketConfig  interleaved  [BOP0]        OK           34.30      31646     65454     32118     31039     49.1     50.4       NA
+BOPRocketConfig             interleaved  [BOP0]interleaved OK           35.30      34392     59467     29211     28216     49.1     45.9       NA
+AMPMRocketConfig            interleaved  interleaved   OK           36.62      44677     17415     16702        56     95.9     27.2    1.091
+NoPrefetchRocketConfig      interleaved  interleaved   OK           39.96      61386         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        interleaved  interleaved   OK           36.97      32434    131053     31847     96134     24.3     49.5    1.081
+StridedRocketConfig         interleaved  interleaved   OK           39.96      61387         0         0         0       NA      0.0    1.000
+
+BOPRocketConfig             random       [BOP0]        OK           64.33      60158     11932       423      9499      3.5      0.7       NA
+AMPMRocketConfig            random       random        OK           64.89      59604         0         0         0       NA      0.0    0.999
+NoPrefetchRocketConfig      random       random        OK           64.81      59467         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        random       random        OK           63.56      61426    251095      3130    232679      1.2      4.8    1.020
+StridedRocketConfig         random       random        OK           64.90      59605         0         0         0       NA      0.0    0.999
+BOPNoPageLimitRocketConfig  random       random        OK           62.76      61132     48874      1522     42883      3.1      2.4    1.033
+
+BOPRocketConfig             fixed+1      [BOP0]        OK           29.62       2009     63475     61656         5     97.1     96.8       NA
+BOPNoPageLimitRocketConfig  fixed+1      [BOP0]        OK           28.49          9     65534     63685         4     97.2    100.0       NA
+AMPMRocketConfig            fixed+1      fixed+1       OK           41.03       8946     56320     54697         1     97.1     85.9    1.568
+NoPrefetchRocketConfig      fixed+1      fixed+1       OK           64.32      63617         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        fixed+1      fixed+1       OK           28.67        990     64514     62678         7     97.2     98.4    2.243
+StridedRocketConfig         fixed+1      fixed+1       OK           37.87         11     65526     63745         2     97.3    100.0    1.698
+
+BOPNoPageLimitRocketConfig  mvt          [BOP0]        OK            9.64        173     22145     17998        52     81.3     99.0       NA
+BOPRocketConfig             mvt          [BOP0mvt_row  OK            9.79        819     21398     17362        14     81.1     95.5       NA
+AMPMRocketConfig            mvt          mvt_column    OK           25.66      16546      2472        61         2      2.5      0.4    1.002
+NoPrefetchRocketConfig      mvt          mvt_column    OK           25.70      16681         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        mvt          mvt_column    OK           22.77       2723    467472     15267      4270      3.3     84.9    1.129
+StridedRocketConfig         mvt          mvt_column    OK           23.00        590     61356     16043        71     26.1     96.5    1.117
+BOPRocketConfig             mvt          mvt_column    OK           22.82       4299     75302     12538       172     16.7     74.5    1.126
+BOPNoPageLimitRocketConfig  mvt          mvt_column    OK           22.13        706    126735     16250       468     12.8     95.8    1.161
+AMPMRocketConfig            mvt          mvt_row       OK           10.23       2682     17755     15498         7     87.3     85.2    1.310
+NoPrefetchRocketConfig      mvt          mvt_row       OK           13.40      18106         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        mvt          mvt_row       OK            9.71        406     22190     17839        22     80.4     97.8    1.380
+StridedRocketConfig         mvt          mvt_row       OK            9.67        296     19908     17878         0     89.8     98.4    1.386
+
+BOPRocketConfig             bfs          [BOP0]        OK           25.78       9049    138478     15678      2917     11.3     63.4       NA
+BOPNoPageLimitRocketConfig  bfs          [BOP0]        OK           25.88       9874    142133     15190      3725     10.7     60.6       NA
+AMPMRocketConfig            bfs          bfs_top_down  OK           26.73      15067     32855      8419       690     25.6     35.8    1.040
+NoPrefetchRocketConfig      bfs          bfs_top_down  OK           27.80      23069         0         0         0       NA      0.0    1.000
+NextLineRocketConfig        bfs          bfs_top_down  OK           25.80       6137    502741     21674     10842      4.3     77.9    1.078
+StridedRocketConfig         bfs          bfs_top_down  OK           27.85      23052       515        11         2      2.1      0.0    0.998
+PF_HIT = pf_useful (demand hit on a prefetched line), PF_MISS = pf_useless (prefetched line evicted unused).
+ACC% = PF_HIT / PF_ISSUE. COV% = PF_HIT / (PF_HIT + L2_DMISS). SPEEDUP = NoPrefetch cyc/access / this config's.

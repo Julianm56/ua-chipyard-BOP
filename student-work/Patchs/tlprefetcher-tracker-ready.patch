@@ -1,0 +1,15 @@
+diff --git a/src/main/scala/TLPrefetcher.scala b/src/main/scala/TLPrefetcher.scala
+index 4ff015b..d60ac5e 100644
+--- a/src/main/scala/TLPrefetcher.scala
++++ b/src/main/scala/TLPrefetcher.scala
+@@ -106,7 +106,9 @@ class TLPrefetcher(implicit p: Parameters) extends LazyModule {
+       when (!in.a.valid) {
+         out.a.valid := out_arb.io.out.valid && tracker_free && legal && legal_address
+         out.a.bits := hint
+-        out_arb.io.out.ready := out.a.ready
++        // Only consume a prefetch when it can actually be sent: with every prefetch
++        // ID outstanding out.a.valid is low, and ready alone would drop the request.
++        out_arb.io.out.ready := out.a.ready && tracker_free
+       }
+       when (!legal || !legal_address) {
+         out_arb.io.out.ready := true.B

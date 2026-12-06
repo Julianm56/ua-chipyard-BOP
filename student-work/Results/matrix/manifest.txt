@@ -1,0 +1,5 @@
+date: Sun Dec  6 15:41:33 UTC 2026
+patch stack: 2643dd3cf8c043ef
+configs: AMPMRocketConfig NoPrefetchRocketConfig NextLineRocketConfig StridedRocketConfig BOPRocketConfig BOPNoPageLimitRocketConfig
+workloads: fixed+4 alt mixed interleaved random fixed+1 mvt bfs
+cap cycles: 200000000

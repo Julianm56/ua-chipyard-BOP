@@ -1,0 +1,64 @@
+if [ "/workspace/student-work/Benchmarks/pf2.riscv" != "none" ] && [ ! -f "/workspace/student-work/Benchmarks/pf2.riscv" ]; then printf "\n\nBinary /workspace/student-work/Benchmarks/pf2.riscv not found\n\n"; exit 1; fi
+(set -o pipefail &&  /workspace/chipyard/sims/verilator/simulator-chipyard.harness-BOPRocketConfig \
+	+permissive \
+	+dramsim +dramsim_ini_dir=/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini +max-cycles=200000000   +loadmem=/workspace/student-work/Benchmarks/pf2.riscv  \
+	+permissive-off \
+	/workspace/student-work/Benchmarks/pf2.riscv \
+	 \
+	</dev/null | tee /workspace/chipyard/sims/verilator/output/chipyard.harness.TestHarness.BOPRocketConfig/pf2.log)
+== Loading device model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini[UART] UART0 is here (stdin/stdout).
+' == 
+== Loading system model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+footprint=8MB iters=100000 dep=0
+[BOP0] cycle=141125 phase=1 D=12 score=31 rounds=86 prefetch=ON triggers=2246 issued=2212 dropped=0 pagecross=31 pf_fills=2212
+[BOP0] cycle=278814 phase=2 D=4 score=31 rounds=92 prefetch=ON triggers=4642 issued=4172 dropped=0 pagecross=467 pf_fills=4172
+[BOP0] cycle=399165 phase=3 D=8 score=31 rounds=81 prefetch=ON triggers=6755 issued=6150 dropped=0 pagecross=602 pf_fills=6150
+[BOP0] cycle=539342 phase=4 D=8 score=31 rounds=96 prefetch=ON triggers=9258 issued=8339 dropped=0 pagecross=916 pf_fills=8339
+[BOP0] cycle=682430 phase=5 D=18 score=30 rounds=100 prefetch=ON triggers=11858 issued=10618 dropped=0 pagecross=1237 pf_fills=10618
+[BOP0] cycle=831157 phase=6 D=10 score=26 rounds=100 prefetch=ON triggers=14458 issued=12509 dropped=0 pagecross=1946 pf_fills=12509
+[BOP0] cycle=955006 phase=7 D=8 score=31 rounds=85 prefetch=ON triggers=16675 issued=14373 dropped=0 pagecross=2299 pf_fills=14372
+[BOP0] cycle=1068128 phase=8 D=8 score=31 rounds=83 prefetch=ON triggers=18840 issued=16270 dropped=0 pagecross=2567 pf_fills=16269
+[BOP0] cycle=1211903 phase=9 D=8 score=29 rounds=100 prefetch=ON triggers=21440 issued=18533 dropped=0 pagecross=2904 pf_fills=18533
+[BOP0] cycle=1334713 phase=10 D=4 score=31 rounds=82 prefetch=ON triggers=23576 issued=20388 dropped=0 pagecross=3185 pf_fills=20388
+[BOP0] cycle=1450515 phase=11 D=8 score=31 rounds=76 prefetch=ON triggers=25559 issued=22237 dropped=0 pagecross=3319 pf_fills=22237
+[BOP0] cycle=1555670 phase=12 D=4 score=31 rounds=70 prefetch=ON triggers=27383 issued=23836 dropped=0 pagecross=3544 pf_fills=23836
+[BOP0] cycle=1683055 phase=13 D=8 score=31 rounds=84 prefetch=ON triggers=29574 issued=25895 dropped=0 pagecross=3676 pf_fills=25895
+[BOP0] cycle=1809386 phase=14 D=8 score=31 rounds=84 prefetch=ON triggers=31765 issued=27814 dropped=0 pagecross=3948 pf_fills=27814
+[BOP0] cycle=1954128 phase=15 D=8 score=31 rounds=96 prefetch=ON triggers=34268 issued=30024 dropped=0 pagecross=4241 pf_fills=30024
+[BOP0] cycle=2103855 phase=16 D=12 score=25 rounds=100 prefetch=ON triggers=36868 issued=32311 dropped=0 pagecross=4554 pf_fills=32311
+[BOP0] cycle=2262388 phase=17 D=8 score=29 rounds=100 prefetch=ON triggers=39468 issued=34420 dropped=0 pagecross=5045 pf_fills=34420
+[BOP0] cycle=2410146 phase=18 D=4 score=31 rounds=98 prefetch=ON triggers=42020 issued=36647 dropped=0 pagecross=5370 pf_fills=36647
+[BOP0] cycle=2517403 phase=19 D=8 score=31 rounds=70 prefetch=ON triggers=43847 issued=38361 dropped=0 pagecross=5483 pf_fills=38361
+[BOP0] cycle=2634560 phase=20 D=8 score=31 rounds=78 prefetch=ON triggers=45882 issued=40134 dropped=0 pagecross=5745 pf_fills=40134
+[BOP0] cycle=2785220 phase=21 D=10 score=27 rounds=100 prefetch=ON triggers=48482 issued=42413 dropped=0 pagecross=6066 pf_fills=42413
+[BOP0] cycle=2936584 phase=22 D=4 score=31 rounds=95 prefetch=ON triggers=50956 issued=44514 dropped=0 pagecross=6439 pf_fills=44514
+[BOP0] cycle=3032510 phase=23 D=8 score=31 rounds=62 prefetch=ON triggers=52575 issued=46029 dropped=0 pagecross=6543 pf_fills=46028
+[BOP0] cycle=3174200 phase=24 D=12 score=31 rounds=94 prefetch=ON triggers=55029 issued=48177 dropped=0 pagecross=6849 pf_fills=48176
+[BOP0] cycle=3300898 phase=25 D=8 score=31 rounds=80 prefetch=ON triggers=57116 issued=49884 dropped=0 pagecross=7229 pf_fills=49884
+[BOP0] cycle=3434393 phase=26 D=4 score=31 rounds=89 prefetch=ON triggers=59434 issued=51905 dropped=0 pagecross=7526 pf_fills=51905
+[BOP0] cycle=3571867 phase=27 D=8 score=31 rounds=90 prefetch=ON triggers=61781 issued=54114 dropped=0 pagecross=7664 pf_fills=54113
+[BOP0] cycle=3720438 phase=28 D=8 score=31 rounds=99 prefetch=ON triggers=64362 issued=56373 dropped=0 pagecross=7986 pf_fills=56373
+[BOP0] cycle=3866119 phase=29 D=10 score=31 rounds=97 prefetch=ON triggers=66893 issued=58591 dropped=0 pagecross=8299 pf_fills=58591
+[BOP0] cycle=3998852 phase=30 D=8 score=31 rounds=83 prefetch=ON triggers=69058 issued=60439 dropped=0 pagecross=8616 pf_fills=60439
+[BOP0] cycle=4148117 phase=31 D=10 score=31 rounds=99 prefetch=ON triggers=71641 issued=62708 dropped=0 pagecross=8929 pf_fillmixed-rand   cycles=5825960 instret=1700025 cyc/access=58.25
+s=62708
+[BOP0] cycle=4258785 phase=32 D=8 score=31 rounds=70 prefetch=ON triggers=73468 issued=64244 dropped=0 pagecross=9220 pf_fills=64244
+[BOP0] cycle=4402700 phase=33 D=8 score=31 rounds=96 prefetch=ON triggers=75971 issued=66439 dropped=0 pagecross=9528 pf_fills=66439
+[BOP0] cycle=4541846 phase=34 D=12 score=31 rounds=92 prefetch=ON triggers=78373 issued=68554 dropped=0 pagecross=9815 pf_fills=68553
+[BOP0] cycle=4701038 phase=35 D=8 score=30 rounds=100 prefetch=ON triggers=80973 issued=70655 dropped=0 pagecross=10314 pf_fills=70655
+[BOP0] cycle=4839961 phase=36 D=8 score=31 rounds=92 prefetch=ON triggers=83372 issued=72746 dropped=0 pagecross=10622 pf_fills=72745
+[BOP0] cycle=4963276 phase=37 D=12 score=31 rounds=82 prefetch=ON triggers=85514 issued=74615 dropped=0 pagecross=10895 pf_fills=74615
+[BOP0] cycle=5103435 phase=38 D=8 score=31 rounds=88 prefetch=ON triggers=87809 issued=76484 dropped=0 pagecross=11321 pf_fills=76484
+[BOP0] cycle=5240495 phase=39 D=10 score=31 rounds=91 prefetch=ON triggers=90184 issued=78535 dropped=0 pagecross=11644 pf_fills=78534
+[BOP0] cycle=5393255 phase=40 D=8 score=31 rounds=96 prefetch=ON triggers=92687 issued=80643 dropped=0 pagecross=12039 pf_fills=80643
+[BOP0] cycle=5507893 phase=41 D=8 score=31 rounds=76 prefetch=ON triggers=94670 issued=82382 dropped=0 pagecross=12282 pf_fills=82382
+[BOP0] cycle=5657846 phase=42 D=12 score=30 rounds=100 prefetch=ON triggers=97270 issued=84658 dropped=0 pagecross=12606 pf_fills=84658
+[BOP0] cycle=5811846 phase=43 D=8 score=31 rounds=97 prefetch=ON triggers=99799 issued=86707 dropped=0 pagecross=13086 pf_fills=86707
+[BOP0] cycle=5941683 phase=44 D=10 score=31 rounds=86 prefetch=ON triggers=102044 issued=88675 dropped=0 pagecross=13362 pf_fills=88675
+[BOP0] cycle=6049361 phase=45 D=8 score=31 rounds=67 prefetch=ON triggers=103793 issued=90144 dropped=0 pagecross=13642 pf_fills=90144
+[BOP0] cycle=6199547 phase=46 D=8 score=28 rounds=100 prefetch=ON triggers=106393 issued=92422 dropped=0 pagecross=13963 pf_fills=92422
+[BOP0] cycle=6349632 phase=47 D=8 score=30 rounds=100 prefetch=ON triggers=108993 issued=94715 dropped=0 pagecross=14270 pf_fills=94715
+- /workspace/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.BOPRocketConfig/gen-collateral/TestDriver.v:158: Verilog $finish

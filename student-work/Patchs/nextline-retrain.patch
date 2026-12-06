@@ -1,0 +1,32 @@
+diff --git a/src/main/scala/NextLine.scala b/src/main/scala/NextLine.scala
+index 17490bd..96ec53a 100644
+--- a/src/main/scala/NextLine.scala
++++ b/src/main/scala/NextLine.scala
+@@ -42,9 +42,17 @@ class SingleNextLinePrefetcher(params: SingleNextLinePrefetcherParams)(implicit
+ 
+   val snoop_next_block = (io.snoop.bits.block(lowerBits-1,0) + 1.U)(lowerBits-1,0)
+ 
+-  when ((state === s_idle || (state === s_wait && !io.hit)) && io.snoop.valid) {
++  // Retrain on any snoop outside the tracked range. Upstream retrained only from
++  // s_idle/s_wait, so once it had prefetched to the end of a page (s_done) it
++  // stayed stuck until a demand miss landed exactly on the page's last line;
++  // a stride that skips that line wedged it for the rest of the run.
++  val train = (state === s_idle || ((state === s_wait || state === s_done) && !io.hit)) && io.snoop.valid
++
++  when (train) {
+     when (~io.snoop.bits.block(lowerBits-1,0) =/= 0.U || params.handleVA.B) {
+       state := (if (params.waitForHit) s_wait else s_active)
++    } .otherwise {
++      state := s_idle // trigger is the page's last line: nothing left to prefetch in it
+     }
+     block_upper := io.snoop.bits.block >> lowerBits
+     block_lower := io.snoop.bits.block
+@@ -77,7 +85,7 @@ class SingleNextLinePrefetcher(params: SingleNextLinePrefetcherParams)(implicit
+       state := s_active
+     }
+   }
+-  when (state === s_done && block_lower === prefetch) {
++  when (state === s_done && block_lower === prefetch && !train) {
+     state := s_idle
+   }
+ 

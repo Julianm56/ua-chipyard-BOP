@@ -1,0 +1,6 @@
+config,workload,phase,status,cycles,instret,cyc_per_access,l2_demand_misses,l1d_misses,l1d_blocked_cycles,pf_issued,pf_useful,pf_useless,pf_fill,pf_redundant,accuracy_pct,coverage_pct,speedup_vs_noprefetch
+NextLineRocketConfig,fixed+1,fixed+1,OK,1879415,524303,28.67,990,65537,63,64514,62678,7,62679,1835,97.2,98.4,2.243
+NextLineRocketConfig,fixed+4,fixed+4,OK,3122536,524303,47.64,4097,65537,90,258050,61440,196604,258047,3,23.8,93.7,NA
+NextLineRocketConfig,mvt,mvt_row,OK,1554107,962840,9.71,406,22229,2007,22190,17839,22,17859,4331,80.4,97.8,NA
+NextLineRocketConfig,mvt,mvt_column,OK,3643859,962838,22.77,2723,127215,10303,467472,15267,4270,20954,446519,3.3,84.9,NA
+NoPrefetchRocketConfig,fixed+1,fixed+1,OK,4215297,524303,64.32,63617,65537,6,0,0,0,0,0,NA,0.0,1.000

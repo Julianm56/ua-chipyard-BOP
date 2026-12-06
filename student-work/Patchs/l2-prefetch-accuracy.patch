@@ -1,0 +1,175 @@
+diff --git a/design/craft/inclusivecache/src/Control.scala b/design/craft/inclusivecache/src/Control.scala
+index d04395c..670eed2 100644
+--- a/design/craft/inclusivecache/src/Control.scala
++++ b/design/craft/inclusivecache/src/Control.scala
+@@ -39,6 +39,10 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+     val io = IO(new Bundle {
+       val demandMissCount = Input(UInt(32.W))
+       val prefetchIssuedCount = Input(UInt(32.W))
++      val pfUsefulCount    = Input(UInt(32.W))
++      val pfUselessCount   = Input(UInt(32.W))
++      val pfFillCount      = Input(UInt(32.W))
++      val pfRedundantCount = Input(UInt(32.W))
+       val flush_match = Input(Bool())
+       val flush_req = Decoupled(UInt(64.W))
+       val invalidate_req = Output(Bool()) // Don't release block to main memory, just clear from directory
+@@ -119,6 +123,14 @@ class InclusiveCacheControl(outer: InclusiveCache, control: InclusiveCacheContro
+         RegFieldDesc("DCacheDemandMisses", "L1 D-cache demand block acquisitions missing in L2"))),
+       0x00c -> Seq(RegField.r(32, io.prefetchIssuedCount,
+         RegFieldDesc("DCachePrefetchIssued", "D-cache prefetch hints accepted at the L2 input"))),
++      0x010 -> Seq(RegField.r(32, io.pfUsefulCount,
++        RegFieldDesc("PrefetchUseful", "Demand requests that hit a line brought in by a prefetch"))),
++      0x014 -> Seq(RegField.r(32, io.pfUselessCount,
++        RegFieldDesc("PrefetchUseless", "Prefetched lines evicted before any demand use"))),
++      0x018 -> Seq(RegField.r(32, io.pfFillCount,
++        RegFieldDesc("PrefetchFill", "D-cache prefetch hints that missed in L2 and fetched the line"))),
++      0x01c -> Seq(RegField.r(32, io.pfRedundantCount,
++        RegFieldDesc("PrefetchRedundant", "D-cache prefetch hints that found the line already in L2"))),
+       0x200 -> (if (control.beatBytes >= 8) Seq(flush64) else Nil),
+       0x240 -> Seq(flush32),
+       0x280 -> (if (control.beatBytes >= 8) Seq(invalidate64) else Nil),
+diff --git a/design/craft/inclusivecache/src/Directory.scala b/design/craft/inclusivecache/src/Directory.scala
+index b82011a..4a20183 100644
+--- a/design/craft/inclusivecache/src/Directory.scala
++++ b/design/craft/inclusivecache/src/Directory.scala
+@@ -32,6 +32,7 @@ class DirectoryEntry(params: InclusiveCacheParameters) extends InclusiveCacheBun
+   val state   = UInt(params.stateBits.W)
+   val clients = UInt(params.clientBits.W)
+   val tag     = UInt(params.tagBits.W)
++  val prefetched = Bool() // filled by a prefetch Hint, not yet used by a demand request
+ }
+ 
+ class DirectoryWrite(params: InclusiveCacheParameters) extends InclusiveCacheBundle(params)
+diff --git a/design/craft/inclusivecache/src/InclusiveCache.scala b/design/craft/inclusivecache/src/InclusiveCache.scala
+index d80574a..d7b3ce6 100644
+--- a/design/craft/inclusivecache/src/InclusiveCache.scala
++++ b/design/craft/inclusivecache/src/InclusiveCache.scala
+@@ -160,9 +160,17 @@ class InclusiveCache(
+     // Each control window exposes the same cache-wide total, modulo 2^32.
+     val totalDemandMisses = mods.map(_.io.demandMissCount).foldLeft(0.U(32.W))(_ + _)
+     val totalPrefetchIssued = mods.map(_.io.prefetchIssuedCount).foldLeft(0.U(32.W))(_ + _)
++    val totalPfUseful    = mods.map(_.io.pfUsefulCount).foldLeft(0.U(32.W))(_ + _)
++    val totalPfUseless   = mods.map(_.io.pfUselessCount).foldLeft(0.U(32.W))(_ + _)
++    val totalPfFill      = mods.map(_.io.pfFillCount).foldLeft(0.U(32.W))(_ + _)
++    val totalPfRedundant = mods.map(_.io.pfRedundantCount).foldLeft(0.U(32.W))(_ + _)
+     ctrls.foreach { ctrl =>
+       ctrl.module.io.demandMissCount := totalDemandMisses
+       ctrl.module.io.prefetchIssuedCount := totalPrefetchIssued
++      ctrl.module.io.pfUsefulCount    := totalPfUseful
++      ctrl.module.io.pfUselessCount   := totalPfUseless
++      ctrl.module.io.pfFillCount      := totalPfFill
++      ctrl.module.io.pfRedundantCount := totalPfRedundant
+       ctrl.module.io.flush_req.ready := false.B
+       ctrl.module.io.flush_resp := false.B
+       ctrl.module.io.flush_match := false.B
+diff --git a/design/craft/inclusivecache/src/MSHR.scala b/design/craft/inclusivecache/src/MSHR.scala
+index 22de711..cdb120d 100644
+--- a/design/craft/inclusivecache/src/MSHR.scala
++++ b/design/craft/inclusivecache/src/MSHR.scala
+@@ -85,6 +85,10 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+ {
+   val io = IO(new Bundle {
+     val demandMiss = Output(Bool())
++    val pfUseful    = Output(Bool()) // demand request hit a line a prefetch brought in ("prefetch hit")
++    val pfUseless   = Output(Bool()) // a prefetched line was evicted before any demand use ("prefetch miss")
++    val pfFill      = Output(Bool()) // D-cache prefetch Hint missed in L2 and fetched the line
++    val pfRedundant = Output(Bool()) // D-cache prefetch Hint found the line already in L2
+     val allocate  = Flipped(Valid(new AllocateRequest(params))) // refills MSHR for next cycle
+     val directory = Flipped(Valid(new DirectoryResult(params))) // triggers schedule setup
+     val status    = Valid(new MSHRStatus(params))
+@@ -232,6 +236,7 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+       final_meta_writeback.dirty   := false.B
+       final_meta_writeback.state   := INVALID
+       final_meta_writeback.clients := meta.clients & ~probes_toN
++      final_meta_writeback.prefetched := false.B
+     }
+     final_meta_writeback.hit := false.B
+   } .otherwise {
+@@ -248,6 +253,7 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+                                     Mux(req_acquire, req_clientBit, 0.U)
+     final_meta_writeback.tag := request.tag
+     final_meta_writeback.hit := true.B
++    final_meta_writeback.prefetched := Mux(request.opcode === Hint, !meta.hit || meta.prefetched, false.B)
+   }
+ 
+   when (bad_grant) {
+@@ -264,6 +270,7 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+       final_meta_writeback.dirty   := false.B
+       final_meta_writeback.state   := INVALID
+       final_meta_writeback.clients := 0.U
++      final_meta_writeback.prefetched := false.B
+     }
+   }
+ 
+@@ -272,6 +279,7 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+   invalid.state   := INVALID
+   invalid.clients := 0.U
+   invalid.tag     := 0.U
++  invalid.prefetched := false.B
+ 
+   // Just because a client says BtoT, by the time we process the request he may be N.
+   // Therefore, we must consult our own meta-data state to confirm he owns the line still.
+@@ -543,6 +551,10 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+     c.name.contains("DCache") && !c.name.contains("MMIO"))
+   val fromDcache = dcacheClients.map(_.sourceId.contains(new_request.source)).foldLeft(false.B)(_ || _)
+   io.demandMiss := false.B
++  io.pfUseful    := false.B
++  io.pfUseless   := false.B
++  io.pfFill      := false.B
++  io.pfRedundant := false.B
+ 
+   // Create execution plan
+   when (io.directory.valid || (io.allocate.valid && io.allocate.bits.repeat)) {
+@@ -613,6 +625,19 @@ class MSHR(params: InclusiveCacheParameters) extends Module
+     .otherwise { // new_request.prio(0) && !new_request.control
+       s_execute := false.B
+       io.demandMiss := fromDcache && new_request.opcode === AcquireBlock && !new_meta.hit
++      // Prefetch accuracy events, one pulse per request at plan creation.
++      // A repeated allocation sees the previous transaction's final metadata, so a
++      // demand request that waited behind an in-flight prefetch counts as useful (late).
++      val new_isHint = new_request.opcode === Hint
++      io.pfFill      := new_isHint && fromDcache && !new_meta.hit
++      io.pfRedundant := new_isHint && fromDcache && new_meta.hit
++      io.pfUseful    := !new_isHint && new_meta.hit && new_meta.prefetched
++      io.pfUseless   := !new_meta.hit && new_meta.state =/= INVALID && new_meta.prefetched
++      // A demand use must clear the prefetched bit even when nothing else changes
++      // (e.g. a Get hit), or the line would later also count as useless.
++      when (!new_isHint && new_meta.hit && new_meta.prefetched) {
++        s_writeback := false.B
++      }
+       // Do we need an eviction?
+       when (!new_meta.hit && new_meta.state =/= INVALID) {
+         s_release := false.B
+diff --git a/design/craft/inclusivecache/src/Scheduler.scala b/design/craft/inclusivecache/src/Scheduler.scala
+index 4279480..34b8224 100644
+--- a/design/craft/inclusivecache/src/Scheduler.scala
++++ b/design/craft/inclusivecache/src/Scheduler.scala
+@@ -29,6 +29,10 @@ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Modu
+   val io = IO(new Bundle {
+     val demandMissCount = Output(UInt(32.W))
+     val prefetchIssuedCount = Output(UInt(32.W))
++    val pfUsefulCount    = Output(UInt(32.W))
++    val pfUselessCount   = Output(UInt(32.W))
++    val pfFillCount      = Output(UInt(32.W))
++    val pfRedundantCount = Output(UInt(32.W))
+     val in = Flipped(TLBundle(params.inner.bundle))
+     val out = TLBundle(params.outer.bundle)
+     // Way permissions
+@@ -86,6 +90,17 @@ class InclusiveCacheBankScheduler(params: InclusiveCacheParameters) extends Modu
+   }
+   io.prefetchIssuedCount := prefetchIssuedCount
+ 
++  // Prefetch accuracy: sum the per-MSHR event pulses (several MSHRs can fire in one cycle).
++  def mshrEventCount(events: Seq[Bool]): UInt = {
++    val count = RegInit(0.U(32.W))
++    count := count + PopCount(events)
++    count
++  }
++  io.pfUsefulCount    := mshrEventCount(mshrs.map(_.io.pfUseful))
++  io.pfUselessCount   := mshrEventCount(mshrs.map(_.io.pfUseless))
++  io.pfFillCount      := mshrEventCount(mshrs.map(_.io.pfFill))
++  io.pfRedundantCount := mshrEventCount(mshrs.map(_.io.pfRedundant))
++
+   val abc_mshrs = mshrs.init.init
+   val bc_mshr = mshrs.init.last
+   val c_mshr = mshrs.last

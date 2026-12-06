@@ -1,0 +1,57 @@
+diff --git a/src/main/scala/AMPM.scala b/src/main/scala/AMPM.scala
+index 5653147..e05e8af 100644
+--- a/src/main/scala/AMPM.scala
++++ b/src/main/scala/AMPM.scala
+@@ -24,6 +24,7 @@ import freechips.rocketchip.subsystem.{CacheBlockBytes}
+ case class SingleAMPMPrefetcherParams(
+   entries: Int = 64,    //Number of entries per access map
+   N: Int = 16,          //Number of cache lines per zone
++  pageBytes: Option[Int] = Some(4096), //Drop candidates outside this page (None = no limit)
+ ) extends CanInstantiatePrefetcher {
+   def desc() = "Single AMPM Prefetcher"
+   def instantiate()(implicit p: Parameters) = Module(new AMPMPrefetcher(this)(p))
+@@ -74,6 +75,12 @@ class AMPMPrefetcher(params: SingleAMPMPrefetcherParams)(implicit p: Parameters)
+       memory_access_map_table.bits.maps(head).valid := true.B
+       head := head + 1.U
+     }
++
++    // Reg() has no reset value: clear the map valid bits on reset so stale
++    // entries can never match a snoop.
++    when (reset.asBool) {
++      memory_access_map_table.bits.maps.foreach(_.valid := false.B)
++    }
+     
+     prefetch_input := tag_candidate
+     already_accessed := prefetch_input(snoop_offset)
+@@ -97,9 +104,29 @@ class AMPMPrefetcher(params: SingleAMPMPrefetcherParams)(implicit p: Parameters)
+       logic_pos(k) := forward_map(k) & (forward_map(2*k) | forward_map((2*k)+1))
+       logic_neg(k) := backward_map(k) & (backward_map(2*k) | backward_map((2*k)+1))
+     }
++    // Page limit: candidate +k / -k is legal only if it stays in the snoop's page.
++    // Map bits past the zone edge read as "not accessed", so without this AMPM
++    // prefetches into the neighbouring zone and, at a page edge, the next page.
++    val page_ok_pos = Wire(Vec(max_k, Bool()))
++    val page_ok_neg = Wire(Vec(max_k, Bool()))
++    params.pageBytes match {
++      case Some(bytes) =>
++        val pageLines = bytes / p(CacheBlockBytes)
++        require(isPow2(pageLines) && pageLines >= params.N,
++          s"AMPM pageBytes=$bytes must be a power of two holding at least one zone")
++        val line_in_page = io.snoop.bits.block(log2Ceil(pageLines) - 1, 0)
++        for (k <- 0 until max_k) {
++          page_ok_pos(k) := (line_in_page +& k.U) < pageLines.U
++          page_ok_neg(k) := line_in_page >= k.U
++        }
++      case None =>
++        page_ok_pos.foreach(_ := true.B)
++        page_ok_neg.foreach(_ := true.B)
++    }
++
+     for (i <- 0 until max_k) {
+-      and_back_pos(i) := logic_pos(i) & !backward_map(i)
+-      and_back_neg(i) := logic_neg(i) & !forward_map(i)
++      and_back_pos(i) := logic_pos(i) & !backward_map(i) & page_ok_pos(i)
++      and_back_neg(i) := logic_neg(i) & !forward_map(i) & page_ok_neg(i)
+     }
+     and_back_pos_uint := and_back_pos.asUInt
+     and_back_neg_uint := and_back_neg.asUInt

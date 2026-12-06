@@ -1,0 +1,11 @@
+== Loading device model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini[UART] UART0 is here (stdin/stdout).
+' == 
+== Loading system model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+mvt_row      cycles=1548375 instret=962840 cyc/access=9.67 accesses=160000 unit=matrix_element l2_demand_misses=296 l1d_blocked_cycles=2657 l2_prefetch_issued=19908 l1d_misses=22220 pf_useful=17878 pf_useless=0 pf_fill=17880 pf_redundant=2028 pf_accuracy=89.8%
+mvt_column   cycles=3680335 instret=962838 cyc/access=23.00 accesses=160000 unit=matrix_element l2_demand_misses=590 l1d_blocked_cycles=10650 l2_prefetch_issued=61356 l1d_misses=126924 pf_useful=16043 pf_useless=71 pf_fill=16146 pf_redundant=45210 pf_accuracy=26.1%
+PASS mvt N=400
+- /workspace/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.StridedRocketConfig/gen-collateral/TestDriver.v:158: Verilog $finish
+RUN_EXIT_STATUS=0

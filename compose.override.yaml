@@ -1,0 +1,6 @@
+services:
+  chipyard:
+    volumes:     
+     - chipyard-sims:/workspace/chipyard/sims/verilator
+volumes:
+  chipyard-sims:

@@ -1,0 +1,17 @@
+if [ "/workspace/student-work/Benchmarks/pf4.riscv" != "none" ] && [ ! -f "/workspace/student-work/Benchmarks/pf4.riscv" ]; then printf "\n\nBinary /workspace/student-work/Benchmarks/pf4.riscv not found\n\n"; exit 1; fi
+(set -o pipefail &&  /workspace/chipyard/sims/verilator/simulator-chipyard.harness-NextLineRocketConfig \
+	+permissive \
+	+dramsim +dramsim_ini_dir=/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini +max-cycles=200000000   +loadmem=/workspace/student-work/Benchmarks/pf4.riscv  \
+	+permissive-off \
+	/workspace/student-work/Benchmarks/pf4.riscv \
+	 \
+	</dev/null | tee /workspace/chipyard/sims/verilator/output/chipyard.harness.TestHarness.NextLineRocketConfig/pf4.log)
+== Loading device model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini[UART] UART0 is here (stdin/stdout).
+' == 
+== Loading system model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+footprint=8MB iters=100000 dep=0
+random       cycles=6460533 instret=1300024 cyc/access=64.60
+- /workspace/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.NextLineRocketConfig/gen-collateral/TestDriver.v:158: Verilog $finish

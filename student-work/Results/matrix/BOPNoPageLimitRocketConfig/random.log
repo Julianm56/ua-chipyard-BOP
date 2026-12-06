@@ -1,0 +1,26 @@
+== Loading device model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini[UART] UART0 is here (stdin/stdout).
+' == 
+== Loading system model file '/workspace/chipyard/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+footprint=8MB iters=65536 dep=0
+random       cycles=4113620 instret=851991 cyc/access=62.76 l2_demand_misses=61132 l1d_blocked_cycles=0 l2_prefetch_issued=48874 l1d_misses=65301 pf_useful=1522 pf_useless=42883 pf_fill=46017 pf_redundant=2857 pf_accuracy=3.1%
+[BOP0] cycle=326525 phase=1 D=192 score=2 rounds=100 prefetch=ON triggers=5200 issued=5197 dropped=0 pagecross=0 pf_fills=5197
+[BOP0] cycle=650000 phase=2 D=64 score=2 rounds=100 prefetch=ON triggers=10400 issued=10397 dropped=0 pagecross=0 pf_fills=10397
+[BOP0] cycle=975358 phase=3 D=30 score=1 rounds=100 prefetch=OFF triggers=15600 issued=15597 dropped=0 pagecross=0 pf_fills=15597
+[BOP0] cycle=1305061 phase=4 D=8 score=2 rounds=100 prefetch=ON triggers=20800 issued=15598 dropped=0 pagecross=0 pf_fills=15598
+[BOP0] cycle=1632881 phase=5 D=50 score=2 rounds=100 prefetch=ON triggers=26000 issued=20797 dropped=0 pagecross=0 pf_fills=20797
+[BOP0] cycle=1956439 phase=6 D=5 score=2 rounds=100 prefetch=ON triggers=31200 issued=25997 dropped=0 pagecross=0 pf_fills=25997
+[BOP0] cycle=2279488 phase=7 D=75 score=2 rounds=100 prefetch=ON triggers=36400 issued=31197 dropped=0 pagecross=0 pf_fills=31197
+[BOP0] cycle=2601955 phase=8 D=60 score=1 rounds=100 prefetch=OFF triggers=41600 issued=36397 dropped=0 pagecross=0 pf_fills=36397
+[BOP0] cycle=2930897 phase=9 D=18 score=1 rounds=100 prefetch=OFF triggers=46800 issued=36398 dropped=0 pagecross=0 pf_fills=36398
+[BOP0] cycle=3267254 phase=10 D=128 score=2 rounds=100 prefetch=ON triggers=52000 issued=36398 dropped=0 pagecross=0 pf_fills=36398
+[BOP0] cycle=3600650 phase=11 D=81 score=2 rounds=100 prefetch=ON triggers=57200 issued=41597 dropped=0 pagecross=0 pf_fills=41596
+[BOP0] cycle=3927062 phase=12 D=12 score=2 rounds=100 prefetch=ON triggers=62400 issued=46797 dropped=0 pagecross=0 pf_fills=46797
+[BOP0] cycle=4250507 phase=13 D=9 score=1 rounds=100 prefetch=OFF triggers=67600 issued=51997 dropped=0 pagecross=0 pf_fills=51997
+[BOP0] cycle=4579139 phase=14 D=64 score=2 rounds=100 prefetch=ON triggers=72800 issued=51998 dropped=0 pagecross=0 pf_fills=51998
+[BOP0] cycle=4909477 phase=15 D=64 score=2 rounds=100 prefetch=ON triggers=78000 issued=57197 dropped=0 pagecross=0 pf_fills=57197
+[BOP0] cycle=5237129 phase=16 D=75 score=2 rounds=100 prefetch=ON triggers=83200 issued=62397 dropped=0 pagecross=0 pf_fills=62397
+- /workspace/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.BOPNoPageLimitRocketConfig/gen-collateral/TestDriver.v:158: Verilog $finish
+RUN_EXIT_STATUS=0
